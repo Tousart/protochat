@@ -82,9 +82,12 @@ func (x *SendMessageRequest) GetText() string {
 }
 
 type SendMessageResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Condition     bool                   `protobuf:"varint,1,opt,name=condition,proto3" json:"condition,omitempty"`
-	Time          string                 `protobuf:"bytes,2,opt,name=time,proto3" json:"time,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Response:
+	//
+	//	*SendMessageResponse_Message
+	//	*SendMessageResponse_Receipt
+	Response      isSendMessageResponse_Response `protobuf_oneof:"response"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -119,14 +122,153 @@ func (*SendMessageResponse) Descriptor() ([]byte, []int) {
 	return file_sender_sender_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *SendMessageResponse) GetCondition() bool {
+func (x *SendMessageResponse) GetResponse() isSendMessageResponse_Response {
+	if x != nil {
+		return x.Response
+	}
+	return nil
+}
+
+func (x *SendMessageResponse) GetMessage() *ChatMessage {
+	if x != nil {
+		if x, ok := x.Response.(*SendMessageResponse_Message); ok {
+			return x.Message
+		}
+	}
+	return nil
+}
+
+func (x *SendMessageResponse) GetReceipt() *SendReceipt {
+	if x != nil {
+		if x, ok := x.Response.(*SendMessageResponse_Receipt); ok {
+			return x.Receipt
+		}
+	}
+	return nil
+}
+
+type isSendMessageResponse_Response interface {
+	isSendMessageResponse_Response()
+}
+
+type SendMessageResponse_Message struct {
+	Message *ChatMessage `protobuf:"bytes,1,opt,name=message,proto3,oneof"`
+}
+
+type SendMessageResponse_Receipt struct {
+	Receipt *SendReceipt `protobuf:"bytes,2,opt,name=receipt,proto3,oneof"`
+}
+
+func (*SendMessageResponse_Message) isSendMessageResponse_Response() {}
+
+func (*SendMessageResponse_Receipt) isSendMessageResponse_Response() {}
+
+type ChatMessage struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	ChatId        int64                  `protobuf:"varint,2,opt,name=chat_id,json=chatId,proto3" json:"chat_id,omitempty"`
+	Text          string                 `protobuf:"bytes,3,opt,name=text,proto3" json:"text,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChatMessage) Reset() {
+	*x = ChatMessage{}
+	mi := &file_sender_sender_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChatMessage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChatMessage) ProtoMessage() {}
+
+func (x *ChatMessage) ProtoReflect() protoreflect.Message {
+	mi := &file_sender_sender_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChatMessage.ProtoReflect.Descriptor instead.
+func (*ChatMessage) Descriptor() ([]byte, []int) {
+	return file_sender_sender_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ChatMessage) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *ChatMessage) GetChatId() int64 {
+	if x != nil {
+		return x.ChatId
+	}
+	return 0
+}
+
+func (x *ChatMessage) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+type SendReceipt struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Condition     bool                   `protobuf:"varint,1,opt,name=condition,proto3" json:"condition,omitempty"`
+	Time          string                 `protobuf:"bytes,2,opt,name=time,proto3" json:"time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendReceipt) Reset() {
+	*x = SendReceipt{}
+	mi := &file_sender_sender_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendReceipt) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendReceipt) ProtoMessage() {}
+
+func (x *SendReceipt) ProtoReflect() protoreflect.Message {
+	mi := &file_sender_sender_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendReceipt.ProtoReflect.Descriptor instead.
+func (*SendReceipt) Descriptor() ([]byte, []int) {
+	return file_sender_sender_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *SendReceipt) GetCondition() bool {
 	if x != nil {
 		return x.Condition
 	}
 	return false
 }
 
-func (x *SendMessageResponse) GetTime() string {
+func (x *SendReceipt) GetTime() string {
 	if x != nil {
 		return x.Time
 	}
@@ -141,12 +283,21 @@ const file_sender_sender_proto_rawDesc = "" +
 	"\x12SendMessageRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x17\n" +
 	"\achat_id\x18\x02 \x01(\x03R\x06chatId\x12\x12\n" +
-	"\x04text\x18\x03 \x01(\tR\x04text\"G\n" +
-	"\x13SendMessageResponse\x12\x1c\n" +
+	"\x04text\x18\x03 \x01(\tR\x04text\"\x83\x01\n" +
+	"\x13SendMessageResponse\x12/\n" +
+	"\amessage\x18\x01 \x01(\v2\x13.sender.ChatMessageH\x00R\amessage\x12/\n" +
+	"\areceipt\x18\x02 \x01(\v2\x13.sender.SendReceiptH\x00R\areceiptB\n" +
+	"\n" +
+	"\bresponse\"S\n" +
+	"\vChatMessage\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x17\n" +
+	"\achat_id\x18\x02 \x01(\x03R\x06chatId\x12\x12\n" +
+	"\x04text\x18\x03 \x01(\tR\x04text\"?\n" +
+	"\vSendReceipt\x12\x1c\n" +
 	"\tcondition\x18\x01 \x01(\bR\tcondition\x12\x12\n" +
-	"\x04time\x18\x02 \x01(\tR\x04time2P\n" +
-	"\x06Sender\x12F\n" +
-	"\vSendMessage\x12\x1a.sender.SendMessageRequest\x1a\x1b.sender.SendMessageResponseB\x1cZ\x1atousart.sender.v1;senderv1b\x06proto3"
+	"\x04time\x18\x02 \x01(\tR\x04time2T\n" +
+	"\x06Sender\x12J\n" +
+	"\vSendMessage\x12\x1a.sender.SendMessageRequest\x1a\x1b.sender.SendMessageResponse(\x010\x01B\x1cZ\x1atousart.sender.v1;senderv1b\x06proto3"
 
 var (
 	file_sender_sender_proto_rawDescOnce sync.Once
@@ -160,19 +311,23 @@ func file_sender_sender_proto_rawDescGZIP() []byte {
 	return file_sender_sender_proto_rawDescData
 }
 
-var file_sender_sender_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_sender_sender_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_sender_sender_proto_goTypes = []any{
 	(*SendMessageRequest)(nil),  // 0: sender.SendMessageRequest
 	(*SendMessageResponse)(nil), // 1: sender.SendMessageResponse
+	(*ChatMessage)(nil),         // 2: sender.ChatMessage
+	(*SendReceipt)(nil),         // 3: sender.SendReceipt
 }
 var file_sender_sender_proto_depIdxs = []int32{
-	0, // 0: sender.Sender.SendMessage:input_type -> sender.SendMessageRequest
-	1, // 1: sender.Sender.SendMessage:output_type -> sender.SendMessageResponse
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	2, // 0: sender.SendMessageResponse.message:type_name -> sender.ChatMessage
+	3, // 1: sender.SendMessageResponse.receipt:type_name -> sender.SendReceipt
+	0, // 2: sender.Sender.SendMessage:input_type -> sender.SendMessageRequest
+	1, // 3: sender.Sender.SendMessage:output_type -> sender.SendMessageResponse
+	3, // [3:4] is the sub-list for method output_type
+	2, // [2:3] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_sender_sender_proto_init() }
@@ -180,13 +335,17 @@ func file_sender_sender_proto_init() {
 	if File_sender_sender_proto != nil {
 		return
 	}
+	file_sender_sender_proto_msgTypes[1].OneofWrappers = []any{
+		(*SendMessageResponse_Message)(nil),
+		(*SendMessageResponse_Receipt)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sender_sender_proto_rawDesc), len(file_sender_sender_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
