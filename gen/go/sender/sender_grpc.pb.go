@@ -26,7 +26,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type SenderClient interface {
-	SendMessage(ctx context.Context, in *SendMessageRequest, opts ...grpc.CallOption) (*SendMessageResponse, error)
+	SendMessage(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[SendMessageRequest, SendMessageResponse], error)
 }
 
 type senderClient struct {
@@ -37,21 +37,24 @@ func NewSenderClient(cc grpc.ClientConnInterface) SenderClient {
 	return &senderClient{cc}
 }
 
-func (c *senderClient) SendMessage(ctx context.Context, in *SendMessageRequest, opts ...grpc.CallOption) (*SendMessageResponse, error) {
+func (c *senderClient) SendMessage(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[SendMessageRequest, SendMessageResponse], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SendMessageResponse)
-	err := c.cc.Invoke(ctx, Sender_SendMessage_FullMethodName, in, out, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &Sender_ServiceDesc.Streams[0], Sender_SendMessage_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
-	return out, nil
+	x := &grpc.GenericClientStream[SendMessageRequest, SendMessageResponse]{ClientStream: stream}
+	return x, nil
 }
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Sender_SendMessageClient = grpc.BidiStreamingClient[SendMessageRequest, SendMessageResponse]
 
 // SenderServer is the server API for Sender service.
 // All implementations must embed UnimplementedSenderServer
 // for forward compatibility.
 type SenderServer interface {
-	SendMessage(context.Context, *SendMessageRequest) (*SendMessageResponse, error)
+	SendMessage(grpc.BidiStreamingServer[SendMessageRequest, SendMessageResponse]) error
 	mustEmbedUnimplementedSenderServer()
 }
 
@@ -62,8 +65,8 @@ type SenderServer interface {
 // pointer dereference when methods are called.
 type UnimplementedSenderServer struct{}
 
-func (UnimplementedSenderServer) SendMessage(context.Context, *SendMessageRequest) (*SendMessageResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SendMessage not implemented")
+func (UnimplementedSenderServer) SendMessage(grpc.BidiStreamingServer[SendMessageRequest, SendMessageResponse]) error {
+	return status.Errorf(codes.Unimplemented, "method SendMessage not implemented")
 }
 func (UnimplementedSenderServer) mustEmbedUnimplementedSenderServer() {}
 func (UnimplementedSenderServer) testEmbeddedByValue()                {}
@@ -86,23 +89,12 @@ func RegisterSenderServer(s grpc.ServiceRegistrar, srv SenderServer) {
 	s.RegisterService(&Sender_ServiceDesc, srv)
 }
 
-func _Sender_SendMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SendMessageRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SenderServer).SendMessage(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Sender_SendMessage_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SenderServer).SendMessage(ctx, req.(*SendMessageRequest))
-	}
-	return interceptor(ctx, in, info, handler)
+func _Sender_SendMessage_Handler(srv interface{}, stream grpc.ServerStream) error {
+	return srv.(SenderServer).SendMessage(&grpc.GenericServerStream[SendMessageRequest, SendMessageResponse]{ServerStream: stream})
 }
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Sender_SendMessageServer = grpc.BidiStreamingServer[SendMessageRequest, SendMessageResponse]
 
 // Sender_ServiceDesc is the grpc.ServiceDesc for Sender service.
 // It's only intended for direct use with grpc.RegisterService,
@@ -110,12 +102,14 @@ func _Sender_SendMessage_Handler(srv interface{}, ctx context.Context, dec func(
 var Sender_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "sender.Sender",
 	HandlerType: (*SenderServer)(nil),
-	Methods: []grpc.MethodDesc{
+	Methods:     []grpc.MethodDesc{},
+	Streams: []grpc.StreamDesc{
 		{
-			MethodName: "SendMessage",
-			Handler:    _Sender_SendMessage_Handler,
+			StreamName:    "SendMessage",
+			Handler:       _Sender_SendMessage_Handler,
+			ServerStreams: true,
+			ClientStreams: true,
 		},
 	},
-	Streams:  []grpc.StreamDesc{},
 	Metadata: "sender/sender.proto",
 }

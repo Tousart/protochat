@@ -2,6 +2,11 @@ module github.com/tousart/protochat
 
 go 1.23.5
 
+retract (
+	v0.0.1
+	v0.0.2
+)
+
 require (
 	google.golang.org/grpc v1.74.2
 	google.golang.org/protobuf v1.36.7
