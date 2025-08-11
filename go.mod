@@ -1,4 +1,4 @@
-module github.com/tousart/protobufs
+module github.com/tousart/protochat
 
 go 1.23.5
 
